@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Rituel magique de fin d'année — Fée Riel</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: radial-gradient(circle at center, #1e2d24 0%, #0d1410 100%);
+            color: #2c2018;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            overflow: hidden;
+            padding: 8px;
+        }
+
+        .book-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 860px;
+            height: 84dvh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 2200px;
+            margin: auto;
+        }
+
+        /* Reliure cuir clair en arrière-plan */
+        .leather-backing {
+            position: absolute;
+            width: 98%;
+            height: 98%;
+            background: linear-gradient(135deg, #8b5a2b 0%, #653d18 50%, #4e2e10 100%);
+            border-radius: 14px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.85), inset 0 0 25px rgba(255,215,140,0.2);
+            border: 3px solid #b58938;
+            display: none;
+        }
+
+        .book-wrapper.open .leather-backing {
+            display: block;
+        }
+
+        /* Écrans du livre */
+        .spread {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.9s ease, transform 1.1s cubic-bezier(0.645, 0.045, 0.355, 1);
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.97);
+        }
+
+        .spread.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+            z-index: 10;
+        }
+
+        /* COUVERTURE CUIR CLAIR */
+        .cover-single {
+            width: 100%;
+            max-width: 420px;
+            height: 96%;
+            background:
+                repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 5px),
+                radial-gradient(circle at 35% 30%, #a66e38 0%, #7c4d21 60%, #583413 100%);
+            border-radius: 8px 18px 18px 8px;
+            border-left: 14px solid #4a2a0e;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.8), inset 0 0 35px rgba(0,0,0,0.45);
+            padding: 20px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            color: #f6dc9c;
+        }
+
+        /* Nerfs de reliure */
+        .spine-ribs {
+            position: absolute;
+            left: -14px;
+            top: 0;
+            height: 100%;
+            width: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-evenly;
+            pointer-events: none;
+        }
+
+        .rib {
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(180deg, #8b5a2b, #3a1f08);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.6);
+        }
+
+        /* Coins laiton */
+        .corner-brass {
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            border: 3px solid #d4af37;
+            pointer-events: none;
+        }
+        .cb-tr { top: 8px; right: 8px; border-left: none; border-bottom: none; border-radius: 0 10px 0 0; }
+        .cb-br { bottom: 8px; right: 8px; border-left: none; border-top: none; border-radius: 0 0 10px 0; }
+
+        .cover-inner-border {
+            border: 2px solid rgba(246, 220, 156, 0.55);
+            border-radius: 10px;
+            width: 100%;
+            height: 100%;
+            padding: 22px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cover-single h1 {
+            font-size: 1.75rem;
+            line-height: 1.3;
+            color: #fae3a8;
+            text-shadow: 0 2px 8px rgba(45, 25, 5, 0.8);
+            margin: 12px 0;
+        }
+
+        /* DOUBLE PAGE */
+        .double-page-container {
+            width: 95%;
+            height: 94%;
+            display: flex;
+            position: relative;
+            box-shadow: 0 14px 35px rgba(0,0,0,0.75);
+        }
+
+        .single-end-container {
+            width: 92%;
+            max-width: 440px;
+            height: 94%;
+            display: flex;
+            position: relative;
+            box-shadow: 0 14px 35px rgba(0,0,0,0.75);
+        }
+
+        .parchment-page {
+            flex: 1;
+            height: 100%;
+            background:
+                radial-gradient(ellipse at center, #fbf5e6 55%, #ead9b7 88%, #d4ba8a 100%);
+            padding: 18px 16px;
+            position: relative;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid #c7aa78;
+        }
+
+        /* Pliure centrale et bords écornés/déchirés */
+        .page-left {
+            border-radius: 10px 2px 2px 12px;
+            box-shadow: inset -14px 0 22px -8px rgba(66, 44, 22, 0.35), inset 5px 0 12px rgba(92, 64, 34, 0.25);
+            clip-path: polygon(0% 1%, 3% 0%, 18% 0.4%, 50% 0%, 82% 0.5%, 98% 0%, 100% 1%, 100% 99%, 97% 100%, 70% 99.4%, 35% 100%, 4% 98.5%, 0% 96%);
+        }
+
+        .page-right {
+            border-radius: 2px 12px 10px 2px;
+            box-shadow: inset 14px 0 22px -8px rgba(66, 44, 22, 0.35), inset -5px 0 12px rgba(92, 64, 34, 0.25);
+            clip-path: polygon(0% 0%, 25% 0.4%, 65% 0%, 96% 1.5%, 100% 4%, 100% 42%, 99.3% 44%, 100% 46%, 100% 98%, 97% 100%, 60% 99.5%, 20% 100%, 0% 99%);
+        }
+
+        .page-solo {
+            border-radius: 10px 14px 12px 10px;
+            box-shadow: inset 0 0 25px rgba(92, 64, 34, 0.3);
+            clip-path: polygon(0% 1%, 4% 0%, 50% 0.4%, 96% 0%, 100% 3%, 100% 97%, 96% 100%, 50% 99.5%, 3% 100%, 0% 98%);
+        }
+
+        /* Coin écorné replié */
+        .dog-ear-tr {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 22px;
+            height: 22px;
+            background: linear-gradient(225deg, #c2a370 48%, #e8d5b0 52%);
+            box-shadow: -2px 2px 5px rgba(0,0,0,0.25);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* ENLUMINURES : FEUILLES VERTES, CŒURS DORÉS ET ÉTOILES DORÉES */
+        .illumination-frame {
+            border: 1.5px solid #c59b38;
+            box-shadow: inset 0 0 0 3px rgba(197, 155, 56, 0.22);
+            border-radius: 8px;
+            padding: 14px 12px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .illum-corner {
+            position: absolute;
+            font-size: 0.78rem;
+            line-height: 1;
+            pointer-events: none;
+            background: #f8efd9;
+            padding: 1px 3px;
+            border-radius: 6px;
+            color: #9e731e;
+            text-shadow: 0 0 3px rgba(212, 175, 55, 0.5);
+        }
+        .ic-tl { top: -8px; left: -6px; }
+        .ic-tr { top: -8px; right: -6px; }
+        .ic-bl { bottom: -8px; left: -6px; }
+        .ic-br { bottom: -8px; right: -6px; }
+
+        .illum-banner {
+            text-align: center;
+            font-size: 0.78rem;
+            letter-spacing: 2px;
+            color: #8f681c;
+            margin-bottom: 4px;
+        }
+
+        h2 {
+            font-size: 1.05rem;
+            color: #4a3118;
+            text-align: center;
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #d4b886;
+        }
+
+        p {
+            font-size: 0.84rem;
+            line-height: 1.5;
+            margin-bottom: 8px;
+            text-align: justify;
+            color: #332317;
+        }
+
+        .dropcap::first-letter {
+            float: left;
+            font-size: 2.3rem;
+            line-height: 0.82;
+            padding: 3px 6px 2px 3px;
+            margin-right: 5px;
+            color: #9c6e1e;
+            background: rgba(212, 175, 55, 0.15);
+            border: 1px solid #c59b38;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        /* Illustrations SVG intégrées */
+        .art-frame {
+            width: 100%;
+            border: 2px solid #b58938;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 6px 0;
+            box-shadow: 0 4px 12px rgba(60, 40, 20, 0.25);
+            background: #1a2436;
+        }
+
+        /* Lecteurs audio */
+        .audio-panel {
+            background: linear-gradient(180deg, rgba(212, 175, 55, 0.14), rgba(46, 90, 54, 0.1));
+            border: 1px solid #bfa054;
+            border-radius: 10px;
+            padding: 10px 8px;
+            text-align: center;
+            margin: 6px 0;
+        }
+
+        .play-btn {
+            background: linear-gradient(135deg, #a67626, #7a5212);
+            color: #fffdf7;
+            border: 1px solid #e6c675;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            font-family: sans-serif;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+            transition: transform 0.15s, background 0.25s;
+        }
+
+        .play-btn:active {
+            transform: scale(0.96);
+        }
+
+        .play-btn.playing {
+            background: linear-gradient(135deg, #2d663e, #1b4227);
+            border-color: #8fd19e;
+        }
+
+        .burn-btn {
+            background: linear-gradient(135deg, #8f2d22, #631b13);
+            color: #fff7eb;
+            border: 1px solid #d9826c;
+            padding: 8px 13px;
+            border-radius: 18px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            font-family: sans-serif;
+            margin-top: 6px;
+        }
+
+        /* Oracle */
+        .oracle-toolbar {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            margin-bottom: 6px;
+        }
+
+        .mini-btn {
+            background: #4a3118;
+            color: #f7ebd2;
+            border: 1px solid #c59b38;
+            padding: 5px 9px;
+            border-radius: 12px;
+            font-size: 0.72rem;
+            cursor: pointer;
+            font-family: sans-serif;
+        }
+
+        .oracle-slots {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .oracle-card {
+            background: linear-gradient(135deg, #7c4d21, #543111);
+            color: #f7dfa3;
+            border: 1.5px solid #d4af37;
+            border-radius: 8px;
+            padding: 7px 9px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .oracle-card.revealed {
+            background: #fffdf7;
+            color: #2c2018;
+            border-color: #9e731e;
+        }
+
+        .card-front { display: none; }
+        .oracle-card.revealed .card-back { display: none; }
+        .oracle-card.revealed .card-front { display: block; }
+
+        .page-num {
+            text-align: center;
+            font-size: 0.72rem;
+            color: #7d623c;
+            margin-top: 4px;
+        }
+
+        /* Navigation bas */
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 860px;
+            padding: 4px 6px;
+            color: #f3d792;
+            font-family: sans-serif;
+        }
+
+        .nav-btn {
+            background: rgba(212, 175, 55, 0.18);
+            color: #fae3a8;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.25;
+            cursor: not-allowed;
+        }
+
+        #page-indicator {
+            font-size: 0.8rem;
+            color: #dec99b;
+        }
+
+        /* Adaptation petits écrans portrait */
+        @media (max-width: 540px) {
+            .parchment-page {
+                padding: 12px 10px;
+            }
+            .illumination-frame {
+                padding: 10px 8px;
+            }
+            h2 { font-size: 0.92rem; }
+            p { font-size: 0.76rem; line-height: 1.42; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="book-wrapper" id="book-wrapper">
+        <div class="leather-backing"></div>
+
+        <!-- ÉCRAN 0 : COUVERTURE EN CUIR CLAIR -->
+        <div class="spread active" id="spread-0">
+            <div class="cover-single">
+                <div class="spine-ribs">
+                    <div class="rib"></div><div class="rib"></div><div class="rib"></div><div class="rib"></div>
+                </div>
+                <div class="corner-brass cb-tr"></div>
+                <div class="corner-brass cb-br"></div>
+
+                <div class="cover-inner-border">
+                    <div style="letter-spacing: 3px; color: #e6c675; font-size: 0.95rem;">🍃 ✨ 💛 ✨ 🍃</div>
+                    <div>
+                        <div style="font-size: 0.9rem; letter-spacing: 2px; text-transform: uppercase; color: #e8cfa0;">✦ Grimoire de renouveau ✦</div>
+                        <h1>Rituel magique de fin d'année</h1>
+                        <div style="font-style: italic; font-size: 1.05rem; color: #f0d79c;">par la Fée Riel</div>
+                    </div>
+
+                    <div style="border: 1px solid rgba(246,220,156,0.5); padding: 6px 18px; border-radius: 20px; letter-spacing: 2px; font-size: 0.95rem;">
+                        2026 — 2027
+                    </div>
+
+                    <div>
+                        <div style="letter-spacing: 3px; color: #e6c675; font-size: 0.95rem; margin-bottom: 10px;">🍃 ✨ 💛 ✨ 🍃</div>
+                        <button class="play-btn" onclick="nextSpread()">📖 Ouvrir le grimoire →</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ÉCRAN 1 : DOUBLE PAGE 1 & 2 -->
+        <div class="spread" id="spread-1">
+            <div class="double-page-container">
+                <!-- PAGE 1 -->
+                <div class="parchment-page page-left">
+                    <div class="illumination-frame">
+                        <span class="illum-corner ic-tl">🍃💛✨</span>
+                        <span class="illum-corner ic-tr">✨💛🍃</span>
+                        <span class="illum-corner ic-bl">✨💛🍃</span>
+                        <span class="illum-corner ic-br">🍃💛✨</span>
+
+                        <div>
+                            <div class="illum-banner">🍃 ✨ 💛 ✨ 🍃</div>
+                            <div class="art-frame">
+                                <!-- Illustration féerique intégrée -->
+                                <svg viewBox="0 0 300 200" width="100%" style="display:block;">
+                                    <defs>
+                                        <radialGradient id="sky1" cx="50%" cy="40%" r="70%">
+                                            <stop offset="0%" stop-color="#3b2d54"/>
+                                            <stop offset="100%" stop-color="#131929"/>
+                                        </radialGradient>
+                                    </defs>
+                                    <rect width="300" height="200" fill="url(#sky1)"/>
+                                    <circle cx="150" cy="85" r="55" fill="#f7dfa3" opacity="0.16"/>
+                                    <circle cx="150" cy="85" r="32" fill="#fae6b4" opacity="0.35"/>
+                                    <text x="150" y="75" text-anchor="middle" fill="#fae3a8" font-family="Georgia, serif" font-size="18" font-style="italic">La vie est magique</text>
+                                    <text x="150" y="102" text-anchor="middle" fill="#e6c675" font-size="16">✨ 🦋 ✨</text>
+                                    <path d="M0,165 Q75,140 150,165 T300,160 L300,200 L0,200 Z" fill="#182b20"/>
+                                    <circle cx="60" cy="40" r="2" fill="#fff3c4"/>
+                                    <circle cx="240" cy="35" r="2.5" fill="#fff3c4"/>
+                                    <circle cx="220" cy="120" r="1.8" fill="#fff3c4"/>
+                                    <circle cx="80" cy="115" r="2" fill="#fff3c4"/>
+                                </svg>
+                            </div>
+                            <p style="text-align: center; font-weight: bold; color: #5c3b18; font-size: 0.85rem; margin-top: 6px;">
+                                Rituel magique de fin d’année<br><span style="font-style: italic; font-weight: normal;">par la Fée Riel</span>
+                            </p>
+                        </div>
+
+                        <div class="audio-panel">
+                            <div style="font-size: 0.78rem; font-weight: bold; color: #5c3b18; margin-bottom: 5px;">♪ Musique du rituel magique</div>
+                            <button class="play-btn" id="btn-music" onclick="toggleRitualMusic(this)">▶ Écouter la musique</button>
+                        </div>
+
+                        <div class="page-num">🍃 1 💛</div>
+                    </div>
+                </div>
+
+                <!-- PAGE 2 -->
+                <div class="parchment-page page-right">
+                    <div class="dog-ear-tr"></div>
+                    <div class="illumination-frame">
+                        <span class="illum-corner ic-tl">🍃💛✨</span>
+                        <span class="illum-corner ic-tr">✨💛🍃</span>
+                        <span class="illum-corner ic-bl">✨💛🍃</span>
+                        <span class="illum-corner ic-br">🍃💛✨</span>
+
+                        <div>
+                            <div class="illum-banner">🍃 ✨ 💛 ✨ 🍃</div>
+                            <h2>Rituel magique de fin d’année</h2>
+                            <div class="art-frame">
+                                <!-- Illustration bougies, encens et carnet étoilé -->
+                                <svg viewBox="0 0 300 135" width="100%" style="display:block;">
+                                    <rect width="300" height="135" fill="#1d2438"/>
+                                    <circle cx="235" cy="35" r="18" fill="#fae3a8" opacity="0.85"/>
+                                    <circle cx="242" cy="31" r="15" fill="#1d2438"/>
+                                    <!-- Carnet -->
+                                    <rect x="95" y="75" width="110" height="45" rx="4" fill="#f5e6c8" stroke="#b58938" stroke-width="2"/>
+                                    <line x1="150" y1="75" x2="150" y2="120" stroke="#b58938" stroke-width="1.5"/>
+                                    <!-- Bougies -->
+                                    <rect x="52" y="65" width="16" height="48" rx="2" fill="#f7ebd2"/>
+                                    <ellipse cx="60" cy="56" rx="4" ry="8" fill="#ffb84d"/>
+                                    <rect x="228" y="72" width="14" height="42" rx="2" fill="#f7ebd2"/>
+                                    <ellipse cx="235" cy="64" rx="3.5" ry="7" fill="#ffb84d"/>
+                                    <text x="150" y="38" text-anchor="middle" fill="#f6dc9c" font-size="13">✨ 🕯️ ✨</text>
+                                </svg>
+                            </div>
+                            <p class="dropcap">Nous sommes à l’orée de la nouvelle année et c’est la promesse d’un nouveau cycle. Afin d’entrer pleinement dans ce renouveau, je te propose un rituel magique.</p>
+                            <p>Ménage-toi un espace où tu ne seras pas dérangé.e. Tu peux allumer des bougies, de l’encens. C’est un moment précieux entre toi et toi. Prends un carnet ou une feuille pour noter tes pensées et tes intentions.</p>
+                        </div>
+
+                        <div class="page-num">💛 2 ✨</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ÉCRAN 2 : DOUBLE PAGE 3 & 4 -->
+        <div class="spread" id="spread-2">
+            <div class="double-page-container">
+                <!-- PAGE 3 -->
+                <div class="parchment-page page-left">
+                    <div class="illumination-frame">
+                        <span class="illum-corner ic-tl">🍃💛✨</span>
+                        <span class="illum-corner ic-tr">✨💛🍃</span>
+                        <span class="illum-corner ic-bl">✨💛🍃</span>
+                        <span class="illum-corner ic-br">🍃💛✨</span>
+
+                        <div>
+                            <div class="illum-banner">🍃 ✨ 💛 ✨ 🍃</div>
+                            <h2>✦ Tes victoires</h2>
+                            <p class="dropcap">Afin de dire au revoir à cette année 2026, de l’honorer et de prendre conscience du chemin que tu as parcouru, je t’invite à prendre le temps de reconnaître tes victoires.</p>
+                            <p>Elles peuvent être très simples : des peurs que tu as dépassées, une limite que tu as su poser, un sourire que tu as donné, du temps que tu as passé avec toi-même…</p>
+                            <p>Il n’est pas toujours très facile d’avoir de bons mots envers soi-même, aussi tu peux imaginer que tu es un enfant et que ton toi adulte s’adresse avec bienveillance et amour à cet enfant. Prends le temps de noter tes victoires sur ton carnet ou ta feuille.</p>
+                            <p>Toutes ces victoires ont contribué à ton évolution et à façonner ton être, elles sont donc très importantes. <strong>Bravo ! Félicite-toi pour toutes ces victoires.</strong></p>
+                        </div>
+
+                        <div class="page-num">🍃 3 💛</div>
+                    </div>
+                </div>
+
+                <!-- PAGE 4 -->
+                <div class="parchment-page page-right">
+                    <div class="dog-ear-tr"></div>
+                    <div class="illumination-frame">
+                        <span class="illum-corner ic-tl">🍃💛✨</span>
+                        <span class="illum-corner ic-tr">✨💛🍃</span>
+                        <span class="illum-corner ic-bl">✨💛🍃</span>
+                        <span class="illum-corner ic-br">🍃💛✨</span>
+
+                        <div>
+                            <div class="illum-banner">🍃 ✨ 💛 ✨ 🍃</div>
+                            <h2>✦ Ce qui ne te correspond plus</h2>
+                            <p class="dropcap">Pour entrer léger.e dans cette nouvelle année 2027, fais une liste de ce qui ne te correspond plus et que tu souhaites donc laisser s’en aller.</p>
+                            <p>Par exemple : la peur du regard des autres, les relations qui ne te conviennent plus, la petite voix dans ta tête qui est trop critique envers toi-même, les injonctions que tu t’imposes…</p>
+                            <p>Dès que tu as terminé ta liste, déchire-la ou brûle-la, elle n’a plus lieu d’être.</p>
+
+                            <div style="text-align: center; margin-top: 14px;">
+                                <button class="burn-btn" onclick="triggerRelease(this)">🔥 Brûler, déchirer pour libérer</button>
+                                <div id="release-msg" style="font-size: 0.78rem; font-style: italic; color: #7a4218; margin-top: 8px; min-height: 28px;"></div>
+                            </div>
+                        </div>
+
+                        <div class="page-num">💛 4 ✨</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ÉCRAN 3 : DOUBLE PAGE 5 & 6 -->
+        <div class="spread" id="spread-3">
+            <div class="double-page-container">
+                <!-- PAGE 5 : MÉDITATION AUDIO INTÉGRÉE -->
+                <div class="parchment-page page-left">
+                    <div class="illumination-frame">
+                        <span class="illum-corner ic-tl">🍃💛✨</span>
+                        <span class="illum-corner ic-tr">✨💛🍃</span>
+                        <span class="illum-corner ic-bl">✨💛🍃</span>
+                        <span class="illum-corner ic-br">🍃💛✨</span>
+
+                        <div>
+                            <div class="illum-banner">🍃 ✨ 💛 ✨ 🍃</div>
+                            <h2>✦ Rituel d’amour envers toi-même et les autres</h2>
+                            <p style="text-align: center; font-style: italic;">Installe-toi confortablement dans un endroit calme, ferme les yeux et laisse-toi guider par ma voix.</p>
+
+                            <div class="audio-panel" style="margin-top: 10px; padding: 14px 10px;">
+                                <div style="font-size: 0.78rem; letter-spacing: 1px; font-weight: bold; color: #5c3b18; margin-bottom: 8px;">
+                                    MÉDITATION GUIDÉE / AUDIO
+                                </div>
+
+                                <button class="play-btn" id="btn-meditation" onclick="toggleMeditation(this)">
+                                    ▶ Lancer la méditation
+                                </button>
+
+                                <!-- Lecteur HTML5 direct lié à votre fichier audio Google Drive -->
+                                <audio id="meditation-audio" preload="none" onended="resetMeditationBtn()">
+                                    <source src="https://drive.google.com/uc?export=download&id=1DOltaEazGzg_mxVYqRoK4XjYArnhqhLk" type="audio/mp4">
+                                    <source src="https://drive.google.com/uc?export=download&id=1DOltaEazGzg_mxVYqRoK4XjYArnhqhLk" type="audio/mpeg">
+                                </audio>
+
+                                <!-- Lecteur de secours intégré si le navigateur mobile bloque le flux direct -->
+                                <div id="drive-fallback" style="display:none; margin-top: 10px;">
+                                    <iframe src="https://drive.google.com/file/d/1DOltaEazGzg_mxVYqRoK4XjYArnhqhLk/preview" width="100%" height="76" allow="autoplay" style="border: 1px solid #b58938; border-radius: 8px; background: #fff;"></iframe>
+                                </div>
+
+                                <div id="meditation-status" style="font-size: 0.72rem; color: #6e5233; margin-top: 8px;">
+                                    Pose tes mains sur ton cœur et respire profondément.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="page-num">🍃 5 💛</div>
+                    </div>
+                </div>
+
+                <!-- PAGE 6 : TES ENVIES POUR 2027 -->
+                <div class="parchment-page page-right">
+                    <div class="dog-ear-tr"></div>
+                    <div class="illumination-frame">
+                        <span class="illum-corner ic-tl">🍃💛✨</span>
+                        <span class="illum-corner ic-tr">✨💛🍃</span>
+                        <span class="illum-corner ic-bl">✨💛🍃</span>
+                        <span class="illum-corner ic-br">🍃💛✨</span>
+
+                        <div>
+                            <div class="illum-banner">🍃 ✨ 💛 ✨ 🍃</div>
+                            <h2>✦ Tes envies pour 2027</h2>
+                            <p class="dropcap">Tu peux maintenant lister tes envies, tes challenges (petits et grands), tes rêves pour cette nouvelle année. Laisse entrer la magie et les miracles dans ta vie. Tu peux tout écrire sans limite.</p>
+                            <p>Je te préviens que j’ai rangé tes pensées limitantes dans une boîte fermée à clefs et qu’elles y sont très bien. Elles ne viendront donc pas te déranger.</p>
+                            <p>Prends ta plus belle plume et note tes plus beaux rêves, qui tu as envie d’être et qui tu as envie de rencontrer. Perds-toi dans les détails et ressens tout ce que tu encres.</p>
+                            <p><strong>Remercie-toi pour ce temps et ce rituel et fais-toi un gros câlin.</strong></p>
+                        </div>
+
+                        <div class="page-num">💛 6 ✨</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ÉCRAN 4 : DOUBLE PAGE 7 & 8 (ORACLE DES ÊTRES DE LA FORÊT) -->
+        <div class="spread" id="spread-4">
+            <div class="double-page-container">
+                <!-- PAGE 7 -->
+                <div class="parchment-page page-left">
+                    <div class="illumination-frame">
+                        <span class="illum-corner ic-tl">🍃💛✨</span>
+                        <span class="illum-corner ic-tr">✨💛🍃</span>
+                        <span class="illum-corner ic-bl">✨💛🍃</span>
+                        <span class="illum-corner ic-br">🍃💛✨</span>
+
+                        <div>
+                            <div class="illum-banner">🍃 ✨ 💛 ✨ 🍃</div>
+                            <h2>Oracle des Êtres de la Forêt</h2>
+                            <p style="text-align: center; font-size: 0.8rem;">Formule tes intentions intérieurement ou à voix haute, puis clique sur chaque carte pour révéler la guidance de la forêt pour ton année 2027.</p>
+
+                            <div class="oracle-toolbar">
+                                <button class="mini-btn" onclick="shuffleOracle()">✨ Mélanger & Nouveau Tirage</button>
+                                <button class="mini-btn" onclick="revealAllOracle()">👁️ Tout révéler</button>
+                            </div>
+
+                            <div id="oracle-slot-left" class="oracle-slots"></div>
+                        </div>
+
+                        <div class="page-num">🍃 7 💛</div>
+                    </div>
+                </div>
+
+                <!-- PAGE 8 -->
+                <div class="parchment-page page-right">
+                    <div class="dog-ear-tr"></div>
+                    <div class="illumination-frame">
+                        <span class="illum-corner ic-tl">🍃💛✨</span>
+                        <span class="illum-corner ic-tr">✨💛🍃</span>
+                        <span class="illum-corner ic-bl">✨💛🍃</span>
+                        <span class="illum-corner ic-br">🍃💛✨</span>
+
+                        <div>
+                            <div class="illum-banner">🍃 ✨ 💛 ✨ 🍃</div>
+                            <h2>Guidance de la Forêt</h2>
+                            <div id="oracle-slot-right" class="oracle-slots"></div>
+                        </div>
+
+                        <div class="page-num">💛 8 ✨</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ÉCRAN 5 : PAGE FINALE (CLÔTURE & COPYRIGHT) -->
+        <div class="spread" id="spread-5">
+            <div class="single-end-container">
+                <div class="parchment-page page-solo">
+                    <div class="dog-ear-tr"></div>
+                    <div class="illumination-frame">
+                        <span class="illum-corner ic-tl">🍃💛✨</span>
+                        <span class="illum-corner ic-tr">✨💛🍃</span>
+                        <span class="illum-corner ic-bl">✨💛🍃</span>
+                        <span class="illum-corner ic-br">🍃💛✨</span>
+
+                        <div class="illum-banner">🍃 ✨ 💛 ✨ 🍃</div>
+
+                        <div style="text-align: center; margin: auto 0;">
+                            <div style="font-size: 1.5rem; margin-bottom: 12px;">✨ 🧚‍♀️ ✨</div>
+                            <p style="text-align: center; font-size: 1.12rem; line-height: 1.5; color: #4a3118; font-weight: bold;">
+                                À bientôt pour de nouvelles et belles aventures !
+                            </p>
+                            <div style="font-size: 1.2rem; font-style: italic; color: #8c621c; margin-top: 10px;">
+                                Fée Riel
+                            </div>
+                            <div style="letter-spacing: 3px; color: #9e731e; margin-top: 16px;">🍃 💛 ✨ 💛 🍃</div>
+                        </div>
+
+                        <div style="text-align: center;">
+                            <button class="play-btn" onclick="goToSpread(0)" style="margin-bottom: 14px;">📕 Refermer le grimoire</button>
+                            <p style="font-size: 0.68rem; text-align: center; color: #6e5233; line-height: 1.35; margin: 0;">
+                                Musique, méditation, images, texte, oracle et rituel<br>© copyright de la Fée Riel
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- BARRE DE NAVIGATION -->
+    <div class="controls">
+        <button class="nav-btn" id="prev-btn" onclick="prevSpread()">← Préc.</button>
+        <span id="page-indicator">Couverture</span>
+        <button class="mini-btn" id="sound-toggle" onclick="togglePageSound()">📜 Bruit: ON</button>
+        <button class="nav-btn" id="next-btn" onclick="nextSpread()">Suiv. →</button>
+    </div>
+
+    <script>
+        /* --- NAVIGATION DU GRIMOIRE --- */
+        const spreads = document.querySelectorAll('.spread');
+        const wrapper = document.getElementById('book-wrapper');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const indicator = document.getElementById('page-indicator');
+        let currentSpread = 0;
+        let pageSoundEnabled = true;
+
+        function updateUI() {
+            spreads.forEach((sp, i) => {
+                sp.classList.toggle('active', i === currentSpread);
+            });
+
+            if (currentSpread === 0) {
+                wrapper.classList.remove('open');
+                indicator.textContent = "Couverture";
+            } else if (currentSpread === spreads.length - 1) {
+                wrapper.classList.add('open');
+                indicator.textContent = "Page 9 — Fin";
+            } else {
+                wrapper.classList.add('open');
+                const pLeft = currentSpread * 2 - 1;
+                const pRight = currentSpread * 2;
+                indicator.textContent = `Pages ${pLeft} – ${pRight}`;
+            }
+
+            prevBtn.disabled = currentSpread === 0;
+            nextBtn.disabled = currentSpread === spreads.length - 1;
+        }
+
+        function nextSpread() {
+            if (currentSpread < spreads.length - 1) {
+                playSlowPageTurnSound();
+                currentSpread++;
+                updateUI();
+            }
+        }
+
+        function prevSpread() {
+            if (currentSpread > 0) {
+                playSlowPageTurnSound();
+                currentSpread--;
+                updateUI();
+            }
+        }
+
+        function goToSpread(idx) {
+            playSlowPageTurnSound();
+            currentSpread = idx;
+            updateUI();
+        }
+
+        /* --- SWIPE MOBILE --- */
+        let startX = 0, startY = 0;
+        wrapper.addEventListener('touchstart', e => {
+            startX = e.changedTouches[0].screenX;
+            startY = e.changedTouches[0].screenY;
+        }, { passive: true });
+
+        wrapper.addEventListener('touchend', e => {
+            const dx = startX - e.changedTouches[0].screenX;
+            const dy = Math.abs(startY - e.changedTouches[0].screenY);
+            if (Math.abs(dx) > 45 && dy < 65) {
+                if (dx > 0) nextSpread();
+                else prevSpread();
+            }
+        }, { passive: true });
+
+        /* --- BRUIT LENT DE PARCHEMIN QUI SE TOURNE --- */
+        let sharedAudioCtx = null;
+        function getAudioCtx() {
+            if (!sharedAudioCtx) {
+                sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (sharedAudioCtx.state === 'suspended') {
+                sharedAudioCtx.resume();
+            }
+            return sharedAudioCtx;
+        }
+
+        function togglePageSound() {
+            pageSoundEnabled = !pageSoundEnabled;
+            document.getElementById('sound-toggle').textContent = pageSoundEnabled ? "📜 Bruit: ON" : "📜 Bruit: OFF";
+        }
+
+        function playSlowPageTurnSound() {
+            if (!pageSoundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                const duration = 1.15;
+                const bufferSize = Math.floor(ctx.sampleRate * duration);
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+
+                for (let i = 0; i < bufferSize; i++) {
+                    const t = i / bufferSize;
+                    const env = Math.sin(Math.PI * t) * (0.6 + 0.4 * Math.sin(t * 28));
+                    data[i] = (Math.random() * 2 - 1) * env * 0.25;
+                }
+
+                const noise = ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(650, ctx.currentTime);
+                filter.frequency.linearRampToValueAtTime(1150, ctx.currentTime + duration * 0.6);
+                filter.Q.value = 1.4;
+
+                noise.connect(filter);
+                filter.connect(ctx.destination);
+                noise.start();
+            } catch (e) {}
+        }
+
+        /* --- MUSIQUE DU RITUEL (HARPE & OISEAUX DOUX) --- */
+        let musicPlaying = false;
+        let musicTimer = null;
+
+        function toggleRitualMusic(btn) {
+            if (musicPlaying) {
+                musicPlaying = false;
+                clearInterval(musicTimer);
+                btn.classList.remove('playing');
+                btn.textContent = "▶ Écouter la musique";
+                return;
+            }
+
+            // Mettre la méditation en pause si active
+            const medAudio = document.getElementById('meditation-audio');
+            if (!medAudio.paused) {
+                medAudio.pause();
+                resetMeditationBtn();
+            }
+
+            const ctx = getAudioCtx();
+            musicPlaying = true;
+            btn.classList.add('playing');
+            btn.textContent = "⏸ Mettre en pause";
+
+            const harpNotes = [293.66, 349.23, 440.00, 523.25, 587.33, 659.25];
+            let step = 0;
+
+            function playHarpAndBird() {
+                if (!musicPlaying) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.value = harpNotes[step % harpNotes.length];
+                step++;
+
+                gain.gain.setValueAtTime(0.001, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.07, ctx.currentTime + 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 2.4);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 2.5);
+
+                if (step % 3 === 0) {
+                    const bird = ctx.createOscillator();
+                    const bGain = ctx.createGain();
+                    bird.type = 'sine';
+                    bird.frequency.setValueAtTime(2200, ctx.currentTime + 0.3);
+                    bird.frequency.exponentialRampToValueAtTime(3100, ctx.currentTime + 0.45);
+                    bird.frequency.exponentialRampToValueAtTime(2500, ctx.currentTime + 0.6);
+                    bGain.gain.setValueAtTime(0.001, ctx.currentTime + 0.3);
+                    bGain.gain.exponentialRampToValueAtTime(0.018, ctx.currentTime + 0.42);
+                    bGain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.65);
+                    bird.connect(bGain);
+                    bGain.connect(ctx.destination);
+                    bird.start(ctx.currentTime + 0.3);
+                    bird.stop(ctx.currentTime + 0.7);
+                }
+            }
+
+            playHarpAndBird();
+            musicTimer = setInterval(playHarpAndBird, 1400);
+        }
+
+        /* --- LECTEUR MÉDITATION AUDIO GOOGLE DRIVE --- */
+        function toggleMeditation(btn) {
+            const audio = document.getElementById('meditation-audio');
+            const status = document.getElementById('meditation-status');
+            const fallback = document.getElementById('drive-fallback');
+
+            // Couper la musique d'ambiance si elle joue
+            if (musicPlaying) {
+                toggleRitualMusic(document.getElementById('btn-music'));
+            }
+
+            if (!audio.paused) {
+                audio.pause();
+                resetMeditationBtn();
+                status.textContent = "Méditation en pause.";
+                return;
+            }
+
+            btn.classList.add('playing');
+            btn.textContent = "⏸ Mettre en pause";
+            status.textContent = "Chargement de la méditation guidée...";
+
+            const playPromise = audio.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    status.textContent = "✨ Méditation en cours... Laisse-toi guider.";
+                }).catch(() => {
+                    // Si le navigateur mobile bloque le stream direct Google Drive, affiche le lecteur intégré
+                    fallback.style.display = "block";
+                    status.textContent = "Appuie sur lecture dans le lecteur ci-dessus :";
+                    resetMeditationBtn();
+                });
+            }
+        }
+
+        function resetMeditationBtn() {
+            const btn = document.getElementById('btn-meditation');
+            btn.classList.remove('playing');
+            btn.textContent = "▶ Lancer la méditation";
+        }
+
+        /* --- BOUTON LIBÉRATION PAGE 4 --- */
+        function triggerRelease(btn) {
+            const msg = document.getElementById('release-msg');
+            btn.style.transform = "scale(0.95)";
+            msg.textContent = "✨ Tout ce qui ne t'appartient plus s'envole en fumée dorée. Tu entres léger.e en 2027.";
+            setTimeout(() => { btn.style.transform = "scale(1)"; }, 200);
+        }
+
+        /* --- ORACLE DES ÊTRES DE LA FORÊT (12 CARTES) --- */
+        const oracleDeck = [
+            { num: "CARTE XII", icon: "💧", title: "La Source Enchantée", kw: "PURIFICATION • ÉMOTIONS • FLUIDITÉ", desc: "Laissez vos émotions circuler librement. L'eau claire apaise les tensions et ravive votre inspiration." },
+            { num: "CARTE X", icon: "🦉", title: "La Chouette Veilleuse", kw: "CLAIRVOYANCE • VÉRITÉ • SILENCE", desc: "Écoutez ce qui se dit entre les lignes. Votre regard perçant vous aide à voir au-delà des apparences." },
+            { num: "CARTE VIII", icon: "🦋", title: "Le Papillon d'Or", kw: "MÉTAMORPHOSE • LIBERTÉ • LÉGÈRETÉ", desc: "Laissez derrière vous ce qui vous pèse. Vous êtes prêt à déployer vos ailes vers un nouvel horizon lumineux." },
+            { num: "CARTE I", icon: "🌳", title: "Le Chêne Ancestral", kw: "ANCRAGE • FORCE • STABILITÉ", desc: "Vos racines sont profondes et solides. Vous avez toute la force intérieure pour bâtir vos projets." },
+            { num: "CARTE II", icon: "🦌", title: "Le Cerf Couronné", kw: "NOBLESSE • SOUVERAINETÉ • CONFIANCE", desc: "Avancez avec grâce et assurance. Votre présence rayonne naturellement autour de vous." },
+            { num: "CARTE III", icon: "🌿", title: "La Fougère Sacrée", kw: "RENOUVEAU • PATIENCE • CROISSANCE", desc: "Ce que vous semez aujourd'hui éclora au moment juste. Faites confiance au rythme de la nature." },
+            { num: "CARTE IV", icon: "🦊", title: "Le Renard Étoilé", kw: "AGILITÉ • INTUITION • CRÉATIVITÉ", desc: "Suivez votre instinct malicieux : des solutions inattendues s'ouvrent sur votre sentier." },
+            { num: "CARTE V", icon: "🍄", title: "Le Cercle des Fées", kw: "MAGIE • SYNCHRONICITÉS • JOIE", desc: "Ouvrez l'œil aux petits miracles du quotidien, l'enchantement frappe à votre porte." },
+            { num: "CARTE VI", icon: "🌙", title: "La Clairière de Lune", kw: "DOUCEUR • RÊVES • RÉCEPTIVITÉ", desc: "Accordez-vous du repos et écoutez les messages précieux de vos nuits." },
+            { num: "CARTE VII", icon: "🐿️", title: "L'Écureuil Doré", kw: "ABONDANCE • PRÉPARATION • LÉGÈRETÉ", desc: "Rassemblez vos trésors intérieurs avec enthousiasme, l'année vous réserve de belles récoltes." },
+            { num: "CARTE IX", icon: "🔥", title: "Le Feu Follet", kw: "ÉTINCELLE • PASSION • ÉLAN", desc: "Suivez cette petite flamme qui fait vibrer votre cœur, elle vous mène vers votre vérité." },
+            { num: "CARTE XI", icon: "🕊️", title: "La Colombe des Bois", kw: "PAIX • HARMONIE • RÉCONCILIATION", desc: "La sérénité s'installe en vous et apaise vos liens avec vous-même et les autres." }
+        ];
+
+        const positions = [
+            "1. Les Racines (Passé)",
+            "2. La Forêt (Présent)",
+            "3. L'Horizon (Futur)"
+        ];
+
+        let activeCards = [oracleDeck[0], oracleDeck[1], oracleDeck[2]];
+
+        function renderOracle() {
+            const leftSlot = document.getElementById('oracle-slot-left');
+            const rightSlot = document.getElementById('oracle-slot-right');
+            leftSlot.innerHTML = createCardHTML(activeCards[0], 0);
+            rightSlot.innerHTML = createCardHTML(activeCards[1], 1) + createCardHTML(activeCards[2], 2);
+        }
+
+        function createCardHTML(card, idx) {
+            return `
+                <div class="oracle-card" onclick="this.classList.toggle('revealed')">
+                    <div style="font-size:0.68rem; text-transform:uppercase; letter-spacing:1px; font-family:sans-serif; opacity:0.9;">${positions[idx]}</div>
+                    <div class="card-back" style="font-size:0.78rem; font-style:italic; margin-top:4px;">🍃 Cliquer pour révéler ✨</div>
+                    <div class="card-front" style="margin-top:4px;">
+                        <div style="font-weight:bold; font-size:0.86rem; color:#5c3b18;">${card.icon} ${card.title} <span style="font-size:0.65rem; font-weight:normal;">(${card.num})</span></div>
+                        <div style="font-size:0.62rem; letter-spacing:0.8px; color:#8f681c; font-family:sans-serif; margin:2px 0;">${card.kw}</div>
+                        <p style="font-size:0.74rem; line-height:1.35; text-align:center; margin:0;">${card.desc}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function shuffleOracle() {
+            const copy = [...oracleDeck].sort(() => Math.random() - 0.5);
+            activeCards = copy.slice(0, 3);
+            renderOracle();
+        }
+
+        function revealAllOracle() {
+            document.querySelectorAll('.oracle-card').forEach(c => c.classList.add('revealed'));
+        }
+
+        // Initialisation
+        updateUI();
+        renderOracle();
+    </script>
+</body>
+</html>
